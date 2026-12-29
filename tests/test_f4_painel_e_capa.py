@@ -4,9 +4,8 @@ from __future__ import annotations
 
 import json
 import re
+import struct
 from pathlib import Path
-
-from PIL import Image
 
 from src.synthetic_analytics import gerar_leads_completos, gerar_resumo_sintetico
 
@@ -101,6 +100,8 @@ def test_dashboard_js_seguro_sem_style_inline() -> None:
 
 def test_capa_png_exata_1280x769() -> None:
     assert COVER_PNG.exists()
-    with Image.open(COVER_PNG) as img:
-        assert img.size == (1280, 769)
-        assert img.mode == "RGB"
+    data = COVER_PNG.read_bytes()
+    assert data[:8] == b"\x89PNG\r\n\x1a\n"
+    largura, altura, bit_depth, color_type = struct.unpack(">IIBB", data[16:26])
+    assert (largura, altura) == (1280, 769)
+    assert bit_depth == 8 and color_type == 2  # RGB 8-bit
