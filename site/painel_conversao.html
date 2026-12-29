@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; connect-src 'self' https:; form-action 'self'; base-uri 'self'; object-src 'none'"
+  >
+  <title>Painel de Pipeline &amp; Conversão — Veritas Gestão &amp; Consultoria</title>
+  <meta
+    name="description"
+    content="Painel executivo de pipeline B2B, cálculos de ROI operacional e conversão por canal UTM com dados 100% sintéticos."
+  >
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="dash-body">
+  <a class="skip-link" href="#painel-principal">Pular para o painel</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Voltar para a Landing Page Veritas">
+        <span class="brand-mark" aria-hidden="true">V</span>
+        <span class="brand-text">
+          <strong>Veritas</strong>
+          <small>PIPELINE &amp; CONVERSÃO</small>
+        </span>
+      </a>
+
+      <nav class="dash-nav" aria-label="Navegação do painel">
+        <span class="badge-compliance">Dados Sintéticos + Demo Ao Vivo</span>
+        <a class="btn btn-secondary btn-sm" href="index.html">← Voltar à Landing Page</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="painel-principal" class="dash-main">
+    <div class="container">
+      <section class="dash-hero">
+        <div>
+          <span class="eyebrow">Inteligência Comercial B2B · Últimos 30 dias</span>
+          <h1>Pipeline, cálculos de ROI e conversão</h1>
+          <p class="dash-subtitle">
+            Consolida a base sintética determinística (<code>seed=42</code>) com simulações e
+            diagnósticos registrados ao vivo neste navegador.
+          </p>
+        </div>
+        <div class="badge-lgpd" role="status">
+          <strong>0 telefones brutos</strong>
+          <span>Máscara + SHA-256 ativo</span>
+        </div>
+      </section>
+
+      <section class="filter-bar" aria-label="Filtros do painel">
+        <div class="filter-group">
+          <label for="filter-canal">Filtrar por canal UTM:</label>
+          <select id="filter-canal" name="canal">
+            <option value="todos">Todos os canais</option>
+            <option value="linkedin_ads">linkedin_ads</option>
+            <option value="google_ads">google_ads</option>
+            <option value="organico">organico</option>
+            <option value="direto">direto</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <span id="demo-counter" class="demo-counter">0 registros demo ao vivo</span>
+          <button id="btn-clear-demo" class="btn btn-secondary btn-sm" type="button">
+            Limpar registros do modo demo
+          </button>
+        </div>
+      </section>
+
+      <section class="dash-kpis" aria-label="Indicadores principais">
+        <article class="kpi-card">
+          <span class="kpi-label">Visitas</span>
+          <strong id="kpi-visitas" class="kpi-value">0</strong>
+          <span class="kpi-sub">Base sintética + demo</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Cálculos de ROI</span>
+          <strong id="kpi-calculos" class="kpi-value">0</strong>
+          <span class="kpi-sub">Eventos rastreados</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Leads LGPD</span>
+          <strong id="kpi-leads" class="kpi-value">0</strong>
+          <span id="kpi-conversao" class="kpi-sub">Conversão: 0,0%</span>
+        </article>
+        <article class="kpi-card kpi-card-copper">
+          <span class="kpi-label">Pipeline Potencial</span>
+          <strong id="kpi-pipeline" class="kpi-value">R$ 0</strong>
+          <span class="kpi-sub">Soma das trilhas B2B</span>
+        </article>
+      </section>
+
+      <section class="dash-grid" aria-label="Desempenho por canal e trilha">
+        <article class="dash-card">
+          <h2>Desempenho por Canal UTM</h2>
+          <p class="dash-card-sub">Leads, pipeline potencial e taxa de conversão por origem.</p>
+          <div id="chart-canais" class="bars-list"></div>
+        </article>
+
+        <article class="dash-card">
+          <h2>Leads &amp; Pipeline por Trilha</h2>
+          <p class="dash-card-sub">Volume exato respeitando o canal UTM selecionado acima.</p>
+          <div id="chart-trilhas" class="bars-list"></div>
+        </article>
+      </section>
+
+      <section class="dash-card dash-table-card" aria-label="Leads recentes anonimizados">
+        <div class="table-header">
+          <div>
+            <h2>Leads Recentes (Anonimizados)</h2>
+            <p class="dash-card-sub">Envios realizados no modo demo aparecem primeiro em destaque.</p>
+          </div>
+          <span id="table-count" class="table-count">0 registro(s) exibido(s)</span>
+        </div>
+        <div class="leads-table-wrap">
+          <table class="leads-table">
+            <thead>
+              <tr>
+                <th scope="col">Protocolo</th>
+                <th scope="col">Data</th>
+                <th scope="col">Nome / Empresa</th>
+                <th scope="col">WhatsApp Mascarado</th>
+                <th scope="col">Trilha</th>
+                <th scope="col">Pipeline</th>
+                <th scope="col">Canal UTM</th>
+                <th scope="col">Modo</th>
+              </tr>
+            </thead>
+            <tbody id="leads-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom dash-footer-bottom">
+      <span>Veritas Gestão &amp; Consultoria · Painel demonstrativo com dados 100% sintéticos</span>
+      <span>
+        Wendell Barbosa Costa · Tecnólogo em Ciência de Dados e Inteligência Artificial
+        (Instituto Infnet)
+      </span>
+    </div>
+  </footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/synthetic_data.js"></script>
+  <script src="assets/js/dashboard.js"></script>
+</body>
+</html>
