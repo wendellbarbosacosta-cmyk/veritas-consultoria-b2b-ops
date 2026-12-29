@@ -1,0 +1,124 @@
+{
+  "name": "Veritas Gestao & Consultoria - Captacao B2B LGPD",
+  "nodes": [
+    {
+      "id": "node-webhook-veritas",
+      "name": "Webhook Diagnóstico Veritas",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 320],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "veritas-diagnostico",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "node-validate-veritas",
+      "name": "Validar LGPD, Sanitizar XSS/Formula Injection e Rehash SHA-256",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [450, 320],
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nconst body = $json.body || $json;\nconst trilhas = { 'Diagnóstico & Governança Comercial': 12000, 'Automação de Processos & CRM (n8n/IA)': 24000, 'Reestruturação de Margem & BI Executivo': 42000 };\nconst portes = new Set(['10 a 30 colaboradores', '31 a 80 colaboradores', '81 a 200 colaboradores', 'Acima de 200 colaboradores']);\nconst clean = (v, maxLen = 500) => { const s = String(v || '').replace(/<(script|style)\\b[^>]*>[\\s\\S]*?<\\/\\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, maxLen); return /^[=+\\-@\\t\\r]/.test(s) ? \"'\" + s : s; };\nconst normUtm = (v, padrao) => { const s = String(v || '').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, ''); return (s || padrao).slice(0, 64); };\nconst nome = clean(body.nome, 100);\nconst cargo = clean(body.cargo, 80);\nconst empresa = clean(body.empresa, 100);\nconst trilha = clean(body.trilha, 80);\nconst porte = clean(body.porte_empresa, 40);\nconst lgpdOk = body.consentimento_lgpd === true;\nconst salt = $env.PRIVACY_SALT || '';\nconst brutoMask = clean(body.whatsapp_mascarado, 30);\nconst clientHash = String(body.contato_hash_sha256 || '').trim().toLowerCase();\nconst clientHashValido = /^[a-f0-9]{64}$/.test(clientHash);\nconst hash = clientHashValido ? (salt ? crypto.createHash('sha256').update(`${salt}:${clientHash}`).digest('hex') : clientHash) : '';\nconst valido = lgpdOk && nome.length >= 2 && cargo.length >= 2 && empresa.length >= 2 && Object.prototype.hasOwnProperty.call(trilhas, trilha) && portes.has(porte) && Boolean(brutoMask) && clientHashValido;\nreturn [{ json: { valido, lead_id: clean(body.lead_id || `VER-${Date.now()}`, 40), timestamp_iso: clean(body.timestamp_iso || new Date().toISOString(), 40), nome, cargo, empresa, whatsapp_mascarado: brutoMask, contato_hash_sha256: hash, trilha, pipeline_potencial_brl: trilhas[trilha] || 0, porte_empresa: porte, mensagem: clean(body.mensagem, 500), consentimento_lgpd: lgpdOk, utm_source: normUtm(body.utm_source, 'direto'), utm_medium: normUtm(body.utm_medium, 'organico'), utm_campaign: normUtm(body.utm_campaign, 'diagnostico_b2b') } }];"
+      }
+    },
+    {
+      "id": "node-if-valid",
+      "name": "LGPD e Campos Válidos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [710, 320],
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "cond-valido",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "node-sheets",
+      "name": "Registrar Lead (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [970, 220],
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "value": "={{ $env.GOOGLE_SHEETS_SPREADSHEET_ID }}", "mode": "id" },
+        "sheetName": { "__rl": true, "value": "Leads_Veritas", "mode": "name" },
+        "columns": { "mappingMode": "autoMapInputData", "value": {} },
+        "options": {}
+      }
+    },
+    {
+      "id": "node-crm",
+      "name": "Notificar CRM / Consultor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1220, 220],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.CRM_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ lead_id: $json.lead_id, trilha: $json.trilha, pipeline_potencial_brl: $json.pipeline_potencial_brl, porte_empresa: $json.porte_empresa, utm_source: $json.utm_source }) }}",
+        "options": { "timeout": 8000 }
+      }
+    },
+    {
+      "id": "node-respond-ok",
+      "name": "Responder 200 OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1460, 220],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, lead_id: $json.lead_id }) }}",
+        "options": { "responseCode": 200 }
+      }
+    },
+    {
+      "id": "node-respond-400",
+      "name": "Responder 400 Inválido",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [970, 440],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: 'Payload inválido ou sem consentimento LGPD.' }) }}",
+        "options": { "responseCode": 400 }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Diagnóstico Veritas": {
+      "main": [[{ "node": "Validar LGPD, Sanitizar XSS/Formula Injection e Rehash SHA-256", "type": "main", "index": 0 }]]
+    },
+    "Validar LGPD, Sanitizar XSS/Formula Injection e Rehash SHA-256": {
+      "main": [[{ "node": "LGPD e Campos Válidos?", "type": "main", "index": 0 }]]
+    },
+    "LGPD e Campos Válidos?": {
+      "main": [
+        [{ "node": "Registrar Lead (Google Sheets)", "type": "main", "index": 0 }],
+        [{ "node": "Responder 400 Inválido", "type": "main", "index": 0 }]
+      ]
+    },
+    "Registrar Lead (Google Sheets)": {
+      "main": [[{ "node": "Notificar CRM / Consultor", "type": "main", "index": 0 }]]
+    },
+    "Notificar CRM / Consultor": {
+      "main": [[{ "node": "Responder 200 OK", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": { "templateCredsSetupCompleted": false }
+}
