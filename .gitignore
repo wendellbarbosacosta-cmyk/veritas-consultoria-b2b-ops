@@ -1,0 +1,22 @@
+# Ambiente
+.env
+.env.local
+.env.*.local
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Temporários e SO
+outputs/*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
