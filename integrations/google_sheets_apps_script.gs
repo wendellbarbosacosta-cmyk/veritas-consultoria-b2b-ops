@@ -8,11 +8,11 @@
  *     sobre o hash do cliente (telefone bruto nunca sai do navegador).
  */
 
-var TRILHAS_VALIDAS = [
-  "Diagnóstico & Governança Comercial",
-  "Automação de Processos & CRM (n8n/IA)",
-  "Reestruturação de Margem & BI Executivo"
-];
+var TRILHAS_PIPELINE = {
+  "Diagnóstico & Governança Comercial": 12000,
+  "Automação de Processos & CRM (n8n/IA)": 24000,
+  "Reestruturação de Margem & BI Executivo": 42000
+};
 
 var PORTES_VALIDOS = [
   "10 a 30 colaboradores",
@@ -45,6 +45,7 @@ function sanitizarCelula(valor, maxLen) {
   var texto = String(valor || "")
     .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, " ")
     .replace(/<[^>]+>/g, " ")
+    .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, "")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, limite);
@@ -53,6 +54,15 @@ function sanitizarCelula(valor, maxLen) {
     return "'" + texto;
   }
   return texto;
+}
+
+function normalizarUtm(valor, padrao) {
+  var limpo = String(valor || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+  return (limpo || padrao).slice(0, 64);
 }
 
 function sha256Hex(texto) {
@@ -101,10 +111,10 @@ function doPost(e) {
     if (nome.length < 2 || cargo.length < 2 || empresa.length < 2) {
       return responderJson({ ok: false, error: "Nome, cargo e empresa são obrigatórios." });
     }
-    if (!mascara) {
-      return responderJson({ ok: false, error: "WhatsApp mascarado ausente." });
+    if (!/^\(\d{2}\) \*{4,5}-\d{4}$/.test(mascara)) {
+      return responderJson({ ok: false, error: "WhatsApp deve estar mascarado (LGPD)." });
     }
-    if (TRILHAS_VALIDAS.indexOf(trilha) === -1) {
+    if (!Object.prototype.hasOwnProperty.call(TRILHAS_PIPELINE, trilha)) {
       return responderJson({ ok: false, error: "Trilha inválida." });
     }
     if (PORTES_VALIDOS.indexOf(porte) === -1) {
@@ -140,14 +150,14 @@ function doPost(e) {
       mascara,
       hashFinal,
       trilha,
-      Number(payload.pipeline_potencial_brl || 0),
+      TRILHAS_PIPELINE[trilha],
       porte,
       sanitizarCelula(payload.mensagem, 500),
       true,
-      sanitizarCelula(payload.utm_source || "direto", 64),
-      sanitizarCelula(payload.utm_medium || "organico", 64),
-      sanitizarCelula(payload.utm_campaign || "diagnostico_b2b", 64),
-      sanitizarCelula(payload.modo_envio || "webhook_ok", 30)
+      normalizarUtm(payload.utm_source, "direto"),
+      normalizarUtm(payload.utm_medium, "organico"),
+      normalizarUtm(payload.utm_campaign, "diagnostico_b2b"),
+      "webhook_ok"
     ]);
 
     return responderJson({ ok: true, lead_id: leadId });

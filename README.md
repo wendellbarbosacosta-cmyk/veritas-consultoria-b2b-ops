@@ -13,15 +13,33 @@ Fechar a trinca de nichos comerciais (Saúde + Imobiliário + Consultoria B2B) c
 ## Roadmap em Fases (F1–F5)
 
 - **F1: (Concluída)** Arquitetura em grafos (Mermaid em texto), Design System executivo B2B, contratos JSON/LGPD/segurança, motor matemático de **ROI Operacional** (`src/roi_engine.py`), validadores (`src/contracts.py`), testes e CI.
-- **F2: (Planejada)** Landing Page completa (`375 px` / `1440 px`) + foto editorial executiva + arte editável no Canva + SEO/JSON-LD/CSP.
-- **F3: (Planejada)** Calculadora interativa (`roi_calculator.js`), tracker UTM/eventos (`tracker.js`), formulário de diagnóstico (`lead_form.js`) e templates Sheets/n8n endurecidos.
-- **F4: (Planejada)** Gerador sintético de leads e pipeline (`seed=42`), Painel de Conversão (`painel_conversao.html`) e capa `1280×769`.
-- **F5: (Planejada)** Testes E2E ponta a ponta (Node VM + navegador real), auditoria independente e deploy automatizado no GitHub Pages.
+- **F2: (Concluída)** Landing Page completa (`375 px` / `1440 px`) + foto editorial executiva + arte editável no Canva + SEO/JSON-LD/CSP.
+- **F3: (Concluída)** Calculadora interativa (`roi_calculator.js`), tracker UTM/eventos (`tracker.js`), formulário de diagnóstico (`lead_form.js`) e templates Sheets/n8n endurecidos.
+- **F4: (Concluída)** Gerador sintético de leads e pipeline (`seed=42`), Painel de Conversão (`painel_conversao.html`) e capa `1280×769`.
+- **F5: (Concluída)** Testes E2E ponta a ponta (Node VM + navegador real), auditoria independente e deploy automatizado no GitHub Pages.
 
-## Documentação da F1
+## Demo ao Vivo (GitHub Pages)
+
+- Landing Page B2B + Calculadora de ROI: https://wendellbarbosacosta-cmyk.github.io/veritas-consultoria-b2b-ops/
+- Painel de Pipeline & Conversão: https://wendellbarbosacosta-cmyk.github.io/veritas-consultoria-b2b-ops/painel_conversao.html
+- Arte editável no Canva: https://canva.link/audd9r8ddni3g9z
+
+## Indicadores Sintéticos de Referência (`seed=42`, 30 dias)
+
+| Indicador | Valor |
+| --- | --- |
+| Visitas rastreadas (UTMs) | **1.350** |
+| Cálculos de ROI executados | **370** |
+| Leads qualificados (LGPD ok) | **76** |
+| Taxa de conversão | **5,6%** |
+| Pipeline potencial acumulado | **R$ 1.872.000** (`R$ 1,87M`) |
+| Telefones brutos expostos | **0** |
+
+## Documentação e Integrações
 
 - [Arquitetura e Engenharia de Grafos](docs/F1_ARQUITETURA_E_GRAFO.md)
 - [Contratos de Dados, ROI Operacional, Segurança e LGPD](docs/F1_CONTRATOS_DADOS_E_SEGURANCA.md)
+- [Guia de Integrações (Google Sheets & n8n)](integrations/README_INTEGRACOES.md)
 
 ## Como executar lint e testes
 

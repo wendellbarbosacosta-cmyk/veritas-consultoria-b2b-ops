@@ -13,8 +13,8 @@ flowchart LR
     V["Decisor B2B (LinkedIn Ads / Google Ads / Organico / Direto)"] --> LP["Landing Page B2B (Mobile-First + SEO + LGPD)"]
     LP --> ROI["Calculadora de ROI Operacional (Payback e Economia 12m)"]
     LP --> UTM["Tracker de UTMs e Eventos (dataLayer / GA4 / Meta Pixel)"]
-    ROI --> CTA_W["Botao WhatsApp (Resumo do ROI + UTM)"]
     ROI --> FORM["Formulario de Diagnostico Executivo LGPD"]
+    LP --> CTA_W["Botao WhatsApp (Contato Demo)"]
     CTA_W --> DEMO["Fallback Modo Demo (localStorage)"]
     FORM --> HOOK["Webhook Desacoplado (Google Sheets / n8n)"]
     FORM --> DEMO
@@ -39,7 +39,7 @@ flowchart TD
     PANEL --> CFG
     PANEL --> SYNDATA["site/assets/js/synthetic_data.js"]
     PANEL --> DASHJS["site/assets/js/dashboard.js"]
-    LFRM --> ROIJS
+    ROIJS --> LFRM
     LFRM --> TRK
     LFRM --> CFG
     LFRM --> INT_GS["integrations/google_sheets_apps_script.gs"]
