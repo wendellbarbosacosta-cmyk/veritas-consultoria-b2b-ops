@@ -324,7 +324,10 @@
 
       const webhookUrl = cfg.N8N_WEBHOOK_URL || cfg.GOOGLE_SHEETS_WEBHOOK_URL || "";
       if (cfg.SITE_ENV === "production" && webhookUrl) {
-        const ok = await enviarWebhook(webhookUrl, record);
+        const ok = await enviarWebhook(
+          webhookUrl,
+          Object.assign({}, record, { modo_envio: "webhook_ok" })
+        );
         record.modo_envio = ok ? "webhook_ok" : "fallback_local";
       }
 

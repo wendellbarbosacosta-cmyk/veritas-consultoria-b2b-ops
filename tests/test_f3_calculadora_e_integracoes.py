@@ -131,14 +131,69 @@ assert.strictEqual(runN8n({ ...base, consentimento_lgpd: false }).valido, false)
 assert.strictEqual(runN8n({ ...base, porte_empresa: "MEI" }).valido, false);
 assert.strictEqual(runN8n({ ...base, cargo: "X" }).valido, false);
 assert.strictEqual(runN8n({ ...base, contato_hash_sha256: "invalido" }).valido, false);
+assert.strictEqual(runN8n({ ...base, whatsapp_mascarado: "(61) 98765-4321" }).valido, false);
 
-// Executa sanitizarCelula real do Apps Script
+// Executa sanitizarCelula e doPost real do Apps Script com mocks
 const gs = fs.readFileSync("integrations/google_sheets_apps_script.gs", "utf8");
-const gsCtx = {};
+const appendedRows = [];
+const gsCtx = {
+  LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
+  PropertiesService: {
+    getScriptProperties: () => ({
+      getProperty: (k) => ({
+        SPREADSHEET_ID: "sheet-demo",
+        SHEET_NAME: "Leads_Veritas",
+        PRIVACY_SALT: "server-secret"
+      })[k] || ""
+    })
+  },
+  Utilities: {
+    DigestAlgorithm: { SHA_256: "SHA_256" },
+    Charset: { UTF_8: "UTF_8" },
+    computeDigest: (_alg, txt) => Array.from(crypto.createHash("sha256").update(txt).digest())
+  },
+  ContentService: {
+    MimeType: { JSON: "JSON" },
+    createTextOutput: (txt) => ({ setMimeType: () => JSON.parse(txt) })
+  },
+  SpreadsheetApp: {
+    openById: () => ({
+      getSheetByName: () => ({
+        getLastRow: () => 1,
+        appendRow: (row) => appendedRows.push(row)
+      })
+    })
+  }
+};
 vm.runInNewContext(gs, gsCtx);
 assert.strictEqual(gsCtx.sanitizarCelula("=1+1"), "'=1+1");
 assert.strictEqual(gsCtx.sanitizarCelula("<b>-2</b>"), "'-2");
 assert.strictEqual(gsCtx.sanitizarCelula("@cmd"), "'@cmd");
+assert.strictEqual(gsCtx.sanitizarCelula("a\u0000b"), "ab");
+
+// Rejeita telefone bruto disfarçado de máscara
+const rejRaw = gsCtx.doPost({
+  postData: { contents: JSON.stringify({ ...base, whatsapp_mascarado: "(61) 98765-4321" }) }
+});
+assert.strictEqual(rejRaw.ok, false);
+
+// Ignora pipeline adulterado, normaliza UTM, força webhook_ok e aplica rehash
+const okGs = gsCtx.doPost({
+  postData: {
+    contents: JSON.stringify({
+      ...base,
+      pipeline_potencial_brl: 999999999,
+      utm_source: "LinkedIn Ads",
+      modo_envio: "demo_local"
+    })
+  }
+});
+assert.strictEqual(okGs.ok, true);
+assert.strictEqual(appendedRows.length, 1);
+assert.strictEqual(appendedRows[0][6], expectedRehash);
+assert.strictEqual(appendedRows[0][8], 12000);
+assert.strictEqual(appendedRows[0][12], "linkedin_ads");
+assert.strictEqual(appendedRows[0][15], "webhook_ok");
 console.log("OK");
 """
     res = subprocess.run(
