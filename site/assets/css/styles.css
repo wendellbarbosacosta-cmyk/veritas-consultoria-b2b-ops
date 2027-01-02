@@ -1339,3 +1339,26 @@ code {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Barra discreta de retorno ao portfolio principal */
+.portfolio-return-bar {
+  background: #140E36;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 0.42rem 1rem;
+  text-align: center;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 0.8rem;
+}
+
+.portfolio-return-link {
+  color: #3BE8B0;
+  text-decoration: none;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.portfolio-return-link:hover,
+.portfolio-return-link:focus-visible {
+  color: #FFD000;
+  text-decoration: underline;
+}
